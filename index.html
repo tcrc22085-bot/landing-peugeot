@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda tu Test Drive - Peugeot 2008</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+margin:0;
+background:#f4f4f4;
+}
+
+/* Header */
+
+header{
+background:#000;
+color:white;
+text-align:center;
+padding:40px 20px;
+}
+
+header h1{
+margin:0;
+font-size:36px;
+}
+
+/* Imagen del coche */
+
+.hero{
+width:100%;
+height:420px;
+background-image:url("PEUGEOT.jpg");
+background-size:cover;
+background-position:center;
+}
+
+/* Formulario */
+
+.container{
+max-width:600px;
+margin:40px auto;
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+h2{
+text-align:center;
+margin-bottom:25px;
+}
+
+form{
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+input, select{
+padding:12px;
+border-radius:6px;
+border:1px solid #ccc;
+font-size:16px;
+}
+
+button{
+padding:14px;
+background:#1a1a1a;
+color:white;
+border:none;
+border-radius:6px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#444;
+}
+
+.success{
+display:none;
+margin-top:20px;
+text-align:center;
+color:green;
+font-weight:bold;
+}
+
+.error{
+display:none;
+margin-top:10px;
+text-align:center;
+color:red;
+font-weight:bold;
+}
+
+/* Chatbot */
+
+.chatbot{
+display:none;
+max-width:600px;
+margin:20px auto;
+background:white;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+padding:20px;
+}
+
+.chatbox{
+height:200px;
+overflow-y:auto;
+margin-bottom:10px;
+font-size:14px;
+}
+
+.bot{
+color:#333;
+margin:5px 0;
+}
+
+.user{
+text-align:right;
+color:#007bff;
+margin:5px 0;
+}
+
+.chat-input{
+display:flex;
+gap:10px;
+}
+
+.chat-input input{
+flex:1;
+padding:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Agenda tu Test Drive</h1>
+<p>Descubre lo que se siente manejar el nuevo Peugeot 2008</p>
+</header>
+
+<div class="hero"></div>
+
+<div class="container">
+
+<h2>Reserva tu cita</h2>
+
+<form id="formulario">
+
+<input type="text" placeholder="Nombre" required>
+
+<input type="text" placeholder="Apellido" required>
+
+<input type="email" placeholder="Correo electrónico" required>
+
+<input type="tel" placeholder="Número de teléfono" required>
+
+<input type="text" placeholder="Código Postal" required>
+
+<input id="edad" type="number" placeholder="Edad" min="18" required>
+
+<select id="horario" required>
+<option value="">Selecciona un horario</option>
+</select>
+
+<button type="submit">Agendar Test Drive</button>
+
+</form>
+
+<div class="error" id="errorEdad">
+Debes tener al menos 18 años para agendar un test drive.
+</div>
+
+<div class="success" id="mensaje">
+¡Tu cita fue agendada!
+</div>
+
+</div>
+
+<!-- CHATBOT -->
+
+<div id="chatbot" class="chatbot">
+
+<div class="chatbox" id="chatbox"></div>
+
+<div class="chat-input">
+<input type="text" id="userInput" placeholder="Escribe tu respuesta...">
+<button onclick="sendMessage()">Enviar</button>
+</div>
+
+</div>
+
+<script>
+
+/* Horarios */
+
+const select = document.getElementById("horario");
+
+for(let hora = 11; hora <= 17; hora++){
+
+let option = document.createElement("option");
+
+let horaTexto = hora + ":00";
+
+option.value = horaTexto;
+option.textContent = horaTexto;
+
+select.appendChild(option);
+
+}
+
+/* Chatbot */
+
+let step = 0;
+
+function botMessage(text){
+const chat = document.getElementById("chatbox");
+chat.innerHTML += `<div class="bot">${text}</div>`;
+chat.scrollTop = chat.scrollHeight;
+}
+
+function userMessage(text){
+const chat = document.getElementById("chatbox");
+chat.innerHTML += `<div class="user">${text}</div>`;
+chat.scrollTop = chat.scrollHeight;
+}
+
+function sendMessage(){
+
+const input = document.getElementById("userInput");
+const text = input.value;
+
+if(text === "") return;
+
+userMessage(text);
+
+input.value="";
+
+if(step === 0){
+botMessage("¡Excelente! Para tu experiencia de manejo, ¿qué tipo de música te gusta escuchar cuando manejas?");
+step++;
+}
+
+else if(step === 1){
+botMessage("Perfecto. Cuando vengas a la agencia, ¿te gustaría alguna bebida o snack?");
+step++;
+}
+
+else if(step === 2){
+botMessage("¡Genial! Lo tomaremos en cuenta para tu visita.");
+botMessage("Te esperamos con mucha emoción para tu test drive del Peugeot 2008 🚗");
+botMessage("Antes de tu cita recibirás un mensaje recordatorio con el horario y la sucursal.");
+step++;
+}
+
+}
+
+/* Validación del formulario */
+
+document.getElementById("formulario").addEventListener("submit", function(e){
+
+e.preventDefault();
+
+let edad = document.getElementById("edad").value;
+
+if(edad < 18){
+
+document.getElementById("errorEdad").style.display = "block";
+return;
+
+}
+
+document.getElementById("errorEdad").style.display = "none";
+
+document.getElementById("mensaje").style.display = "block";
+
+document.getElementById("chatbot").style.display = "block";
+
+botMessage("¡Tu cita fue confirmada! 🎉");
+botMessage("Antes de tu test drive queremos conocerte un poco más.");
+
+this.reset();
+
+});
+
+</script>
+
+</body>
+</html>
